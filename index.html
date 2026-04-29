@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSG | Live Terminal</title>
+    <style>
+        body { background: #050505; color: #00f2ff; font-family: 'Courier New', monospace; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        #login-screen, #chat-screen { border: 2px solid #00f2ff; padding: 20px; background: #1a1a1a; box-shadow: 0 0 20px rgba(0,242,255,0.3); width: 450px; border-radius: 5px; }
+        input { background: #000; border: 1px solid #00f2ff; color: #00f2ff; padding: 12px; width: calc(100% - 26px); margin-bottom: 15px; outline: none; }
+        button { background: #00f2ff; border: none; color: black; padding: 12px; cursor: pointer; width: 100%; font-weight: bold; text-transform: uppercase; }
+        #messages { height: 350px; overflow-y: auto; margin-bottom: 15px; padding: 10px; background: rgba(0,0,0,0.5); font-size: 0.9em; line-height: 1.4; border-bottom: 1px solid #333; }
+        .msg { margin-bottom: 8px; border-left: 2px solid #00f2ff; padding-left: 8px; }
+        .nickname { font-weight: bold; color: #fff; }
+        .system { color: #555; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <h1 style="letter-spacing: 5px; text-align: center;">MSG TERMINAL</h1>
+        <input type="text" id="channel" placeholder="GRUPPE (z.B. raum1)">
+        <input type="text" id="nickname" placeholder="DEIN NAME">
+        <input type="password" id="password" placeholder="PASSWORT">
+        <button onclick="connect()">INITIALIZE CONNECT</button>
+    </div>
+
+    <div id="chat-screen" style="display:none;">
+        <div style="margin-bottom: 10px; font-weight: bold;">CHANNEL: <span id="currentChan"></span></div>
+        <div id="messages"></div>
+        <input type="text" id="chatInput" placeholder="Nachricht funken..." onkeypress="if(event.key==='Enter') sendMessage()">
+    </div>
+
+    <script>
+        let ws;
+        let channelName = "";
+        let nick = "";
+
+        function connect() {
+            channelName = document.getElementById('channel').value;
+            nick = document.getElementById('nickname').value;
+            const pw = document.getElementById('password').value;
+
+            if (pw !== "lol43") {
+                alert("ZUGRIFF VERWEIGERT: Falsches Passwort.");
+                return;
+            }
+
+            // Verbindung zum echten hack.chat Server
+            ws = new WebSocket('wss://hack.chat/chat-ws');
+
+            ws.onopen = () => {
+                // Den Server "anfunken" und dem Raum beitreten
+                ws.send(JSON.stringify({ cmd: 'join', channel: channelName, nick: nick }));
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.cmd === 'chat') {
+                    displayMessage(data.nick, data.text);
+                } else if (data.cmd === 'info') {
+                    displayMessage("SYSTEM", data.text, true);
+                }
+            };
+
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('chat-screen').style.display = 'block';
+            document.getElementById('currentChan').innerText = channelName.toUpperCase();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            if (input.value) {
+                ws.send(JSON.stringify({ cmd: 'chat', text: input.value }));
+                input.value = "";
+            }
+        }
+
+        function displayMessage(user, text, isSystem = false) {
+            const container = document.getElementById('messages');
+            const div = document.createElement('div');
+            div.className = isSystem ? 'msg system' : 'msg';
+            div.innerHTML = isSystem ? text : `<span class="nickname">${user}:</span> ${text}`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+    </script>
+</body>
+</html>
