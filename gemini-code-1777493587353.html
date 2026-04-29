@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>MSG | Encrypted Terminal</title>
+    <style>
+        body { background: #050505; color: #00f2ff; font-family: monospace; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        #login, #chat { border: 2px solid #00f2ff; padding: 20px; background: #1a1a1a; box-shadow: 0 0 20px rgba(0,242,255,0.2); width: 400px; }
+        input { background: transparent; border: 1px solid #333; color: #00f2ff; padding: 10px; width: 90%; margin-bottom: 10px; outline: none; }
+        button { background: #00f2ff; border: none; color: black; padding: 10px; cursor: pointer; width: 95%; font-weight: bold; }
+        #messages { height: 300px; overflow-y: auto; margin-bottom: 10px; border-bottom: 1px solid #333; padding: 5px; font-size: 0.9em; }
+        .system { color: #555; }
+    </style>
+</head>
+<body>
+
+    <div id="login">
+        <h1>MSG TERMINAL</h1>
+        <input type="text" id="channel" placeholder="GRUPPEN NAME (z.B. raum1)">
+        <input type="text" id="nickname" placeholder="DEIN NAME">
+        <input type="password" id="password" placeholder="PASSWORT">
+        <button onclick="connect()">INITIALIZE</button>
+    </div>
+
+    <div id="chat" style="display:none;">
+        <div id="header">CHANNEL: <span id="chanName"></span></div>
+        <div id="messages"></div>
+        <input type="text" id="msgInput" placeholder="Nachricht senden..." onkeypress="if(event.key==='Enter') send()">
+    </div>
+
+    <script>
+        let currentChan = "";
+        let user = "";
+
+        function connect() {
+            currentChan = document.getElementById('channel').value;
+            user = document.getElementById('nickname').value;
+            let pw = document.getElementById('password').value;
+
+            if(currentChan && user && pw === "lol43") { // Passwort-Check
+                document.getElementById('login').style.display = 'none';
+                document.getElementById('chat').style.display = 'block';
+                document.getElementById('chanName').innerText = currentChan;
+                addMsg("System", "Verbindung zu " + currentChan + " hergestellt.");
+            } else {
+                alert("ZUGRIFF VERWEIGERT: Name oder Passwort falsch.");
+            }
+        }
+
+        function send() {
+            let input = document.getElementById('msgInput');
+            if(input.value) {
+                addMsg(user, input.value);
+                input.value = "";
+            }
+        }
+
+        function addMsg(who, text) {
+            let div = document.createElement('div');
+            div.innerHTML = `<strong>${who}:</strong> ${text}`;
+            document.getElementById('messages').appendChild(div);
+            document.getElementById('messages').scrollTop = 9999;
+        }
+    </script>
+</body>
+</html>
